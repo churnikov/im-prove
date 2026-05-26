@@ -1,0 +1,37 @@
+services:
+  app:
+    build: .
+    ports:
+      - "7861:7861"
+    environment:
+      DATABASE_URL: postgresql+psycopg://image_quality:image_quality@postgres:5432/image_quality
+      SECRET_KEY: ${SECRET_KEY:-change-me-in-production}
+      SESSION_TTL_SECONDS: ${SESSION_TTL_SECONDS:-1209600}
+      BASE_MODEL_ID: ${BASE_MODEL_ID:-emilianJR/epiCRealism}
+      REALESRGAN_WEIGHTS: /app/weights/RealESRGAN_x4.pth
+    volumes:
+      - ./weights:/app/weights
+      - huggingface-cache:/root/.cache/huggingface
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: image_quality
+      POSTGRES_USER: image_quality
+      POSTGRES_PASSWORD: image_quality
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U image_quality -d image_quality"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres-data:
+  huggingface-cache:

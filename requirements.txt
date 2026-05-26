@@ -1,4 +1,9 @@
 gradio>=5.49.1
+fastapi
+uvicorn
+sqlalchemy>=2.0
+psycopg[binary]
+python-multipart
 torch
 torchvision
 diffusers
